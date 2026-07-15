@@ -1,0 +1,786 @@
+{
+  "name": "AI Recruitment Tracker",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1P7Tro8e_ErGFyO456FMm8L1hGNjSz8Az",
+          "mode": "list",
+          "cachedResultName": "Incoming CVs",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1P7Tro8e_ErGFyO456FMm8L1hGNjSz8Az"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "62f023d7-31f4-4784-bc75-d3f94e2c1d8d",
+      "name": "Google Drive Trigger",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "oQcNA50PbPh6EXi9",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "8c853f6e-4b5f-402d-b564-2414c38f5f7d",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "oQcNA50PbPh6EXi9",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        416,
+        0
+      ],
+      "id": "de14f3af-ad3c-4177-9fe6-8a85f2d63554",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert HR Recruitment Assistant.\n\nYour task is to carefully read the resume text provided below and extract the candidate's information.\n\nExtract the following fields:\n\n Name\n- Email\n- Phone Number\n- Education\n- Total Experience\n- Technical Skills\n- Certifications\n- Projects\n- Job Role\n- Professional Summary\n- Job Match Score (0-100)\n\nInstructions:\n\n1. Read the entire resume carefully.\n2. Extract only the information available in the resume.\n3. If any field is missing, return \"Not Available\".\n4. Create a professional summary in 3-5 sentences.\n5. Give a Job Match Score between 0 and 100 based on the candidate's qualifications, experience, and skills.\n6. Do not make up information.\n7. Return ONLY valid JSON.\n8. Do not use markdown.\n9. Do not use ```json.\n10. Do not return explanations.\n\nOutput format:\n\n{\n  \"name\": \"\",\n  \"email\": \"\",\n  \"phone_number\": \"\",\n  \"education\": \"\",\n  \"experience\": \"\",\n  \"skills\": \"\",\n  \"certifications\": \"\",\n  \"projects\": \"\",\n  \"job_role\": \"\",\n  \"summary\": \"\",\n  \"score\": 0\n}\n\nResume Text:\n\n{{ $json.text }}",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        640,
+        0
+      ],
+      "id": "1e5f0785-769e-4b1a-86d5-365299472db7",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        544,
+        240
+      ],
+      "id": "992a398a-6ed9-4bce-9f04-669b68a2a3d4",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "0Yw050cbrPxYRoVX",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"name\": \"John Smith\",\n  \"email\": \"john.smith@example.com\",\n  \"experience\": \"5 years\",\n  \"skills\": \"Python, SQL, Machine Learning, Docker, Git\",\n  \"score\": 87,\n  \"status\": \"Shortlisted\",\n  \"summary\": \"Experienced software engineer with 5 years of expertise in Python, SQL, machine learning, Docker, and Git. Strong problem-solving skills and relevant industry experience make the candidate a strong fit for the role.\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        816,
+        208
+      ],
+      "id": "928f5465-98b7-44b0-9306-85b71533cb48",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "11cCHt46HjZyiHLG5PcfD5LCwwXR9A0U2SykbbdTPHNA",
+          "mode": "list",
+          "cachedResultName": "AI Recruitment Tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/11cCHt46HjZyiHLG5PcfD5LCwwXR9A0U2SykbbdTPHNA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/11cCHt46HjZyiHLG5PcfD5LCwwXR9A0U2SykbbdTPHNA/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Skills": "={{ $json.output.skills }}",
+            "Name": "={{ $json.output.name }}",
+            "Email": "={{ $json.output.email }}",
+            "score": "={{ $json.output.score }}",
+            "status": "Pending",
+            "Experience": "={{ $json.output.experience }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Experience",
+              "displayName": "Experience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Skills",
+              "displayName": "Skills",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        992,
+        0
+      ],
+      "id": "b342faa7-b589-42b0-b135-3235347f1615",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8FuIWe9IZlNhv0z5",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "94116568-b7f5-4706-8112-e1bafcbef601",
+              "leftValue": "={{ $json.score }}",
+              "rightValue": 75,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1200,
+        0
+      ],
+      "id": "5148d99b-afd5-477d-9d7f-c2b5b9da1ac8",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "move",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Download file').item.json.id }}",
+          "mode": "id"
+        },
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list",
+          "cachedResultName": "My Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/my-drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1lmwVZIoc2V4kzdjwnuRWZQOB6IpAvGb8",
+          "mode": "list",
+          "cachedResultName": "Shortlisted",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1lmwVZIoc2V4kzdjwnuRWZQOB6IpAvGb8"
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1408,
+        -80
+      ],
+      "id": "86826954-f7e3-4f34-ba62-a98b5374b37c",
+      "name": "Move file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "oQcNA50PbPh6EXi9",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "move",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Download file').item.json.id }}",
+          "mode": "id"
+        },
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1N_JHcqhJDGsADIv27Tsrg3hNIkuEJ7Za",
+          "mode": "list",
+          "cachedResultName": "Rejected",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1N_JHcqhJDGsADIv27Tsrg3hNIkuEJ7Za"
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1408,
+        96
+      ],
+      "id": "dadfbef3-5521-4936-b30d-d4ab24281903",
+      "name": "Move file1",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "oQcNA50PbPh6EXi9",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "hamnashahid021@gmail.com",
+        "subject": "New Candidate Shortlisted",
+        "emailType": "text",
+        "message": "=This is the required detail of the Candidate \n\nName {{ $('Append row in sheet').item.json.Name }}\n\nEmail\n{{ $('Append row in sheet').item.json.Email }}\n\nscore{{ $('Append row in sheet').item.json.score }} \n\n Experienced\n{{ $('Append row in sheet').item.json.Experience }}\n\n\nsummary\n{{ $('AI Agent').item.json.output.summary }}\n\n\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1616,
+        -80
+      ],
+      "id": "79b09042-a29c-4049-a182-117a29d34fbd",
+      "name": "Send a message",
+      "webhookId": "44085fdd-680f-4fdd-b79c-2e09f9b02156",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "OsBd41FDXZVUz8Pb",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "11cCHt46HjZyiHLG5PcfD5LCwwXR9A0U2SykbbdTPHNA",
+          "mode": "list",
+          "cachedResultName": "AI Recruitment Tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/11cCHt46HjZyiHLG5PcfD5LCwwXR9A0U2SykbbdTPHNA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/11cCHt46HjZyiHLG5PcfD5LCwwXR9A0U2SykbbdTPHNA/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $('Append row in sheet').item.json.Name }}",
+            "Email": "={{ $('Append row in sheet').item.json.Email }}",
+            "Experience": "={{ $('Append row in sheet').item.json.Experience }}",
+            "Skills": "={{ $('Append row in sheet').item.json.Skills }}",
+            "score": "={{ $('Append row in sheet').item.json.score }}",
+            "status": "Shortlisted"
+          },
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Experience",
+              "displayName": "Experience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Skills",
+              "displayName": "Skills",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1824,
+        -80
+      ],
+      "id": "54bc25cc-28ca-4035-a46d-fbe2574b5c48",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8FuIWe9IZlNhv0z5",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "11cCHt46HjZyiHLG5PcfD5LCwwXR9A0U2SykbbdTPHNA",
+          "mode": "list",
+          "cachedResultName": "AI Recruitment Tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/11cCHt46HjZyiHLG5PcfD5LCwwXR9A0U2SykbbdTPHNA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/11cCHt46HjZyiHLG5PcfD5LCwwXR9A0U2SykbbdTPHNA/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $('Append row in sheet').item.json.Name }}",
+            "Email": "={{ $('Append row in sheet').item.json.Email }}",
+            "Experience": "={{ $('Append row in sheet').item.json.Experience }}",
+            "Skills": "={{ $('Append row in sheet').item.json.Skills }}",
+            "score": "={{ $('Append row in sheet').item.json.score }}",
+            "status": "Rejected"
+          },
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Experience",
+              "displayName": "Experience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Skills",
+              "displayName": "Skills",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1616,
+        96
+      ],
+      "id": "0bb74d8c-e033-457b-8ae0-dc004792f3ba",
+      "name": "Update row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "8FuIWe9IZlNhv0z5",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Append row in sheet').item.json.Email }}",
+        "subject": "Congratulations! You've Been Shortlisted for the Next Stage",
+        "emailType": "text",
+        "message": "=Dea{{ $('Append row in sheet').item.json.Name }}r ,  Congratulations!  We are pleased to inform you that, based on your resume evaluation, you have been shortlisted for the next stage of our recruitment process.  Our team was impressed with your qualifications and experience, and we would like to move forward with your application.  We will contact you shortly with further details regarding the next steps, including the interview schedule and any additional requirements.  Thank you for your interest in joining our organization. We look forward to speaking with you soon.  Best regards,  HR Team",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2032,
+        -80
+      ],
+      "id": "0a8b0318-641b-49a0-9fc5-f9e258a56b12",
+      "name": "Send a message1",
+      "webhookId": "ace10695-9830-4444-8ad0-13a5e220444c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "OsBd41FDXZVUz8Pb",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Move file",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Move file1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Move file": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Move file1": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "98e96eee-3101-4108-b058-db7e183ff209",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5f623967770698ca721c77ccdf9be5def99c641f310f73c8e187a6664b16643d"
+  },
+  "nodeGroups": [],
+  "id": "ogL0DPdKKRsLZ9zb",
+  "tags": []
+}
