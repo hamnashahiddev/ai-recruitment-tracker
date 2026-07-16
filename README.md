@@ -4,7 +4,7 @@
 
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/n8n-io/n8n/master/assets/n8n-logo.png" width="90" alt="n8n Logo"/>
+<img src="https://raw.githubusercontent.com/n8n-io/n8n/master/assets/n8n-logo.png" width="120" alt="n8n Logo"/>
 
 
 ---
@@ -20,11 +20,6 @@
 ---
 
 <div align="center">
-
-![GitHub stars](https://img.shields.io/github/stars/YOUR_USERNAME/AI-Recruitment-Tracker?style=for-the-badge)
-![GitHub forks](https://img.shields.io/github/forks/YOUR_USERNAME/AI-Recruitment-Tracker?style=for-the-badge)
-![GitHub issues](https://img.shields.io/github/issues/YOUR_USERNAME/AI-Recruitment-Tracker?style=for-the-badge)
-![GitHub License](https://img.shields.io/github/license/YOUR_USERNAME/AI-Recruitment-Tracker?style=for-the-badge)
 
 ![n8n](https://img.shields.io/badge/n8n-Automation-FF6D5A?style=for-the-badge&logo=n8n&logoColor=white)
 ![Google Gemini](https://img.shields.io/badge/Google-Gemini-4285F4?style=for-the-badge&logo=google&logoColor=white)
